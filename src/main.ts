@@ -48,7 +48,18 @@ function render(): void {
   controls.setRunCode(encodeRunCode(s))
 }
 
+function isEditableTarget(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false
+  if (t.isContentEditable) return true
+  const tag = t.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+}
+
 window.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement | null
+  if (isEditableTarget(target)) return // let inputs handle their own keys
+  // Let focused buttons handle Space/Enter (they fire click) to avoid double-firing
+  if (target instanceof HTMLElement && target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return
   const action = actionFromKey(e.key)
   if (!action) return
   e.preventDefault()

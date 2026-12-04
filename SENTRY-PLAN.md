@@ -40,7 +40,7 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 - [x] 10. Add seeded replay/shareable run code and JSON export/import with tests
 - [x] 11. Add responsive layout and basic styling; verify in browser
 - [x] 12. Write README with how to run locally (`npm install && npm run dev`), how to test, and how to wrap the core as a plugin
-- [ ] 13. Guard the global keyboard handler so mapped keys are ignored while focus is in the run-code input (and stop Enter/Space from double-firing).
+- [x] 13. Guard the global keyboard handler so mapped keys are ignored while focus is in the run-code input (and stop Enter/Space from double-firing).
 - [ ] 14. Fix the README core-API list to match actual exports (createRng, not mulberry32) and clarify encode/decode/replayRun usage.
 - [ ] 15. Add a clipboard fallback and user feedback for the copy button when navigator.clipboard is unavailable.
 - [ ] 16. Increase log/hazard/stair density or tune placement and add a reachability/encounter test so logs are reliably encountered in normal play.
