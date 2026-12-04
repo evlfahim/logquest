@@ -29,10 +29,11 @@ export function buildControls(onAction: (a: Action) => void, onImport?: (code: s
     b.addEventListener('click', () => onAction(action))
     return b
   }
-  pad.appendChild(btn('↑', { type: 'move', dx: 0, dy: -1 }))
-  pad.appendChild(btn('←', { type: 'move', dx: -1, dy: 0 }))
-  pad.appendChild(btn('↓', { type: 'move', dx: 0, dy: 1 }))
-  pad.appendChild(btn('→', { type: 'move', dx: 1, dy: 0 }))
+  const up = btn('↑', { type: 'move', dx: 0, dy: -1 }); up.classList.add('pad-up')
+  const left = btn('←', { type: 'move', dx: -1, dy: 0 }); left.classList.add('pad-left')
+  const down = btn('↓', { type: 'move', dx: 0, dy: 1 }); down.classList.add('pad-down')
+  const right = btn('→', { type: 'move', dx: 1, dy: 0 }); right.classList.add('pad-right')
+  pad.appendChild(up); pad.appendChild(left); pad.appendChild(down); pad.appendChild(right)
 
   const actions = document.createElement('div')
   actions.className = 'actions'
