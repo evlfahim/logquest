@@ -43,4 +43,4 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 - [x] 13. Guard the global keyboard handler so mapped keys are ignored while focus is in the run-code input (and stop Enter/Space from double-firing).
 - [x] 14. Fix the README core-API list to match actual exports (createRng, not mulberry32) and clarify encode/decode/replayRun usage.
 - [x] 15. Add a clipboard fallback and user feedback for the copy button when navigator.clipboard is unavailable.
-- [ ] 16. Increase log/hazard/stair density or tune placement and add a reachability/encounter test so logs are reliably encountered in normal play.
+- [x] 16. Increase log/hazard/stair density or tune placement and add a reachability/encounter test so logs are reliably encountered in normal play.

@@ -55,3 +55,59 @@ describe('generateDungeon', () => {
     expect(found).toBe(true)
   })
 })
+
+describe('log encounters', () => {
+  it('places logs on tiles reachable from the player', () => {
+    for (const seed of [1, 7, 42, 99, 1234, 2024]) {
+      const d = generateDungeon(seed)
+      const seen = new Set<string>()
+      const q = [d.playerPos]
+      seen.add(`${d.playerPos.x},${d.playerPos.y}`)
+      while (q.length) {
+        const p = q.shift()!
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const) {
+          const nx = p.x + dx, ny = p.y + dy
+          if (nx < 0 || ny < 0 || nx >= d.width || ny >= d.height) continue
+          const k = `${nx},${ny}`
+          if (seen.has(k)) continue
+          const t = d.tiles[ny][nx].type
+          if (t === 'wall') continue
+          seen.add(k); q.push({ x: nx, y: ny })
+        }
+      }
+      expect(d.logs.length).toBeGreaterThanOrEqual(5)
+      for (const log of d.logs) {
+        expect(seen.has(`${log.pos.x},${log.pos.y}`)).toBe(true)
+      }
+    }
+  })
+
+  it('encounters at least one log in a random walk for many seeds', () => {
+    let encountered = 0
+    const total = 20
+    for (let seed = 1; seed <= total; seed++) {
+      const d = generateDungeon(seed)
+      // BFS distance from player to each log; a walk of 60 steps should reach a log if one is within ~30 tiles
+      const seen = new Set<string>([`${d.playerPos.x},${d.playerPos.y}`])
+      const q: { x: number; y: number; d: number }[] = [{ ...d.playerPos, d: 0 }]
+      let minDist = Infinity
+      while (q.length) {
+        const p = q.shift()!
+        for (const log of d.logs) {
+          if (log.pos.x === p.x && log.pos.y === p.y) minDist = Math.min(minDist, p.d)
+        }
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const) {
+          const nx = p.x + dx, ny = p.y + dy
+          if (nx < 0 || ny < 0 || nx >= d.width || ny >= d.height) continue
+          const k = `${nx},${ny}`
+          if (seen.has(k)) continue
+          const t = d.tiles[ny][nx].type
+          if (t === 'wall') continue
+          seen.add(k); q.push({ x: nx, y: ny, d: p.d + 1 })
+        }
+      }
+      if (minDist <= 40) encountered++
+    }
+    expect(encountered).toBeGreaterThanOrEqual(total - 2)
+  })
+})

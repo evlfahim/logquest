@@ -35,9 +35,9 @@ function key(x: number, y: number): string {
 export function generateDungeon(seed: number, opts: DungeonOptions = {}): Dungeon {
   const width = opts.width ?? 40
   const height = opts.height ?? 28
-  const roomCount = opts.roomCount ?? 8
-  const logCount = opts.logCount ?? 4
-  const doorCount = opts.doorCount ?? 3
+  const roomCount = opts.roomCount ?? 9
+  const logCount = opts.logCount ?? 7
+  const doorCount = opts.doorCount ?? 5
   const rng = createRng(seed)
 
   const tiles: Tile[][] = Array.from({ length: height }, () =>
@@ -94,12 +94,30 @@ export function generateDungeon(seed: number, opts: DungeonOptions = {}): Dungeo
   const playerPos = center(rooms[0])
   tiles[stairs.y][stairs.x].type = 'stairs'
 
-  // Collect floor tiles eligible for logs/doors
+  // Collect floor tiles eligible for logs/doors, restricted to tiles reachable from the player
   const occupied = new Set<string>([key(playerPos.x, playerPos.y), key(stairs.x, stairs.y)])
+  const reachable = new Set<string>()
+  const queue: Vec2[] = [playerPos]
+  reachable.add(key(playerPos.x, playerPos.y))
+  while (queue.length) {
+    const p = queue.shift()!
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]] as const) {
+      const nx = p.x + dx, ny = p.y + dy
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+      const k = key(nx, ny)
+      if (reachable.has(k)) continue
+      const t = tiles[ny][nx].type
+      if (t === 'wall') continue
+      reachable.add(k)
+      queue.push({ x: nx, y: ny })
+    }
+  }
   const floorTiles: Vec2[] = []
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (tiles[y][x].type === 'floor' && !occupied.has(key(x, y))) floorTiles.push({ x, y })
+      if (tiles[y][x].type === 'floor' && !occupied.has(key(x, y)) && reachable.has(key(x, y))) {
+        floorTiles.push({ x, y })
+      }
     }
   }
 
@@ -138,7 +156,7 @@ export function generateDungeon(seed: number, opts: DungeonOptions = {}): Dungeo
   }
 
   // Place hazard tiles on remaining floor tiles
-  const hazardCount = Math.min(3, floorTiles.length - doorCountActual - logCountActual)
+  const hazardCount = Math.min(5, floorTiles.length - doorCountActual - logCountActual)
   for (let i = 0; i < hazardCount; i++) {
     const pos = floorTiles[doorCountActual + logCountActual + i]
     if (!pos) break
