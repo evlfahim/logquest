@@ -39,4 +39,4 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 - [x] 9. Add Canvas UI shell (src/ui) rendering core state; wire keyboard and on-screen controls
 - [x] 10. Add seeded replay/shareable run code and JSON export/import with tests
 - [x] 11. Add responsive layout and basic styling; verify in browser
-- [ ] 12. Write README with how to run locally (`npm install && npm run dev`), how to test, and how to wrap the core as a plugin
+- [x] 12. Write README with how to run locally (`npm install && npm run dev`), how to test, and how to wrap the core as a plugin
