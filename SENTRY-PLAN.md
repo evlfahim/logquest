@@ -33,7 +33,7 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 - [x] 3. Implement seeded dungeon generation (rooms, corridors, stairs) with unit tests for determinism
 - [x] 4. Implement FOV/fog-of-war and unit tests for visibility
 - [x] 5. Implement turn-based movement and collision with tests
-- [ ] 6. Implement logs: reading a log reveals a hidden door or reroutes the path; unit-test both outcomes
+- [x] 6. Implement logs: reading a log reveals a hidden door or reroutes the path; unit-test both outcomes
 - [ ] 7. Implement BFS/A* path-to-exit and reroute-on-log-read with tests
 - [ ] 8. Implement run loop: descend stairs, score, death, restart with tests
 - [ ] 9. Add Canvas UI shell (src/ui) rendering core state; wire keyboard and on-screen controls

@@ -1,5 +1,6 @@
 import { generateDungeon } from './dungeon'
 import { applyFog } from './fov'
+import { findPath } from './path'
 import { hashSeed } from './rng'
 import type { Action, GameState, Tile, Vec2 } from './types'
 
@@ -31,15 +32,54 @@ function tileAt(state: GameState, pos: Vec2): Tile | undefined {
 function isPassable(tile: Tile | undefined): boolean {
   if (!tile) return false
   if (tile.type === 'wall') return false
-  if (tile.type === 'hiddenDoor') return false // hidden until revealed (step 6)
+  if (tile.type === 'hiddenDoor') return false
   return true
+}
+
+function logAt(state: GameState, pos: Vec2) {
+  return state.logs.find((l) => !l.read && l.pos.x === pos.x && l.pos.y === pos.y)
+}
+
+/** Apply the effect of a freshly-read log. Returns a new state (tiles/logs/doors updated). */
+function applyLogEffect(state: GameState, logId: number): GameState {
+  const log = state.logs.find((l) => l.id === logId)
+  if (!log) return state
+  const logs = state.logs.map((l) => (l.id === logId ? { ...l, read: true } : l))
+  let doors = state.doors
+  let tiles = state.tiles
+  let message = ''
+  if (log.effect === 'revealDoor' && log.doorId !== undefined) {
+    const door = state.doors.find((d) => d.id === log.doorId)
+    if (door && door.hidden) {
+      doors = state.doors.map((d) => (d.id === door.id ? { ...d, hidden: false } : d))
+      tiles = state.tiles.map((row, y) =>
+        row.map((t, x) =>
+          x === door.pos.x && y === door.pos.y && t.type === 'hiddenDoor'
+            ? { ...t, type: 'door' as const }
+            : t
+        )
+      )
+      message = `You read the log: "${log.text}" A hidden door opens!`
+    } else {
+      message = `You read the log: "${log.text}"`
+    }
+  } else {
+    // reroute: recompute path to stairs; the path is derived from the grid, so
+    // reading the log re-evaluates it and reports the new length.
+    const path = findPath({ ...state, logs }, state.player.pos, state.stairs)
+    message = `You read the log: "${log.text}" The path reroutes (${path.length} steps to the stairs).`
+  }
+  return { ...state, logs, doors, tiles, message }
 }
 
 export function step(state: GameState, action: Action): GameState {
   if (state.status !== 'playing') return { ...state }
 
   if (action.type === 'wait') {
-    return { ...state, steps: state.steps + 1, message: 'You wait.' }
+    let next: GameState = { ...state, steps: state.steps + 1, message: 'You wait.' }
+    const log = logAt(next, next.player.pos)
+    if (log) next = applyLogEffect(next, log.id)
+    return next
   }
 
   if (action.type === 'move') {
@@ -51,13 +91,16 @@ export function step(state: GameState, action: Action): GameState {
     }
     const newPlayer = { ...state.player, pos: { x: nx, y: ny } }
     const tiles = applyFog(state.tiles, newPlayer.pos)
-    return {
+    let next: GameState = {
       ...state,
       player: newPlayer,
       tiles,
       steps: state.steps + 1,
       message: '',
     }
+    const log = logAt(next, newPlayer.pos)
+    if (log) next = applyLogEffect(next, log.id)
+    return next
   }
 
   if (action.type === 'descend') {
