@@ -36,7 +36,7 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 - [x] 6. Implement logs: reading a log reveals a hidden door or reroutes the path; unit-test both outcomes
 - [x] 7. Implement BFS/A* path-to-exit and reroute-on-log-read with tests
 - [x] 8. Implement run loop: descend stairs, score, death, restart with tests
-- [ ] 9. Add Canvas UI shell (src/ui) rendering core state; wire keyboard and on-screen controls
+- [x] 9. Add Canvas UI shell (src/ui) rendering core state; wire keyboard and on-screen controls
 - [ ] 10. Add seeded replay/shareable run code and JSON export/import with tests
 - [ ] 11. Add responsive layout and basic styling; verify in browser
 - [ ] 12. Write README with how to run locally (`npm install && npm run dev`), how to test, and how to wrap the core as a plugin
