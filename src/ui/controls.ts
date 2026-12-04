@@ -60,9 +60,36 @@ export function buildControls(onAction: (a: Action) => void, onImport?: (code: s
   importBtn.className = 'pad-btn'
   const importStatus = document.createElement('div')
   importStatus.className = 'import-status'
-  copyBtn.addEventListener('click', () => {
+  let copyTimer: ReturnType<typeof setTimeout> | undefined
+  const flash = (text: string) => {
+    copyBtn.textContent = text
+    copyBtn.classList.add('copied')
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      copyBtn.textContent = 'Copy code'
+      copyBtn.classList.remove('copied')
+    }, 1500)
+  }
+  const legacyCopy = (): boolean => {
+    const prev = document.activeElement
+    codeOut.focus()
     codeOut.select()
-    navigator.clipboard?.writeText(codeOut.value).catch(() => {})
+    let ok = false
+    try { ok = document.execCommand('copy') } catch { ok = false }
+    if (prev instanceof HTMLElement) prev.focus()
+    return ok
+  }
+  copyBtn.addEventListener('click', async () => {
+    const text = codeOut.value
+    if (!text) { flash('No code'); return }
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text)
+        flash('Copied!')
+        return
+      } catch { /* fall through to legacy */ }
+    }
+    flash(legacyCopy() ? 'Copied!' : 'Select & copy')
   })
   importBtn.addEventListener('click', () => {
     if (onImport && importInput.value.trim()) onImport(importInput.value.trim())
