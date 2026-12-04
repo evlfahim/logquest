@@ -2,14 +2,38 @@
 
 A browser roguelike where every log you find is a clue: reading it reveals hidden doors and rewrites the path ahead of you.
 
-## Quick start
+> No screenshots yet — the UI is a Canvas shell; run `npm run dev` to play.
+
+## Why LogQuest is different
+
+| | Generic roguelikes | Engine-heavy samples (e.g. ActionRoguelike) | Demo-only repos | **LogQuest** |
+|---|---|---|---|---|
+| Logs as a mechanic | Decoration | Decoration | Decoration | **First-class tiles that reveal doors / reroute the path** |
+| Engine required | None | Full engine | None | **Zero-dependency pure TS core** |
+| Playable loop | Yes | Yes | Often missing | **Stairs, score, death, restart, depth 5 win** |
+| Seeded replay | Rare | Rare | Rare | **Built-in seeded runs + shareable run codes** |
+| Plugin boundary | No | No | No | **`src/core` is DOM-free and importable** |
+
+## Features
+
+- Procedural dungeon generation with seeded runs
+- Turn-based movement with FOV and fog of war
+- Logs as first-class tiles: stepping on or reading one reveals a hidden door or reroutes the shortest path
+- Path rerouting: BFS/A* path to the exit recalculates when logs are read
+- Roguelike run loop: stairs down, score, death, restart
+- Seeded replay and shareable run codes (base64url)
+- Keyboard and on-screen controls, responsive canvas rendering
+- Pure-TypeScript core with zero DOM dependencies, fully unit-tested
+- JSON export/import of run state
+
+## Install and run
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open the printed local URL (default `http://localhost:5173`).
+Then open the printed local URL (default `http://localhost:5173`). Pass `?seed=<string>` in the URL to start a specific run.
 
 ## How to play
 
@@ -19,16 +43,16 @@ Then open the printed local URL (default `http://localhost:5173`).
 - Descend the stairs to reach depth 5 and win. Hazard tiles deal damage; at 0 HP the run ends.
 - Use the **run code** field to copy your run and share it, or paste one to load it.
 
-## Testing
+## Tests
 
 ```bash
-npm test        # run the Vitest suite (pure core, no DOM needed)
+npm test        # Vitest suite (pure core, no DOM needed)
 npm run build   # type-check (tsc) + production build
 ```
 
 ## Project layout
 
-- `src/core/` — pure, DOM-free TypeScript game logic (see below)
+- `src/core/` — pure, DOM-free TypeScript game logic
 - `src/ui/` — thin Canvas shell (renderer + on-screen controls)
 - `src/main.ts` — wires the core to the UI
 
@@ -44,7 +68,7 @@ state = step(state, { type: 'move', dx: 0, dy: -1 })
 state = step(state, { type: 'wait' })
 const code = encodeRunCode(state)          // shareable run code (base64url)
 const restored = decodeRunCode(code)       // load it back into a GameState
-const final = replayRun('my-seed', [{ type: 'move', dx: 0, dy: -1 }, { type: 'wait' }]) // replay an action list
+const final = replayRun('my-seed', [{ type: 'move', dx: 0, dy: -1 }, { type: 'wait' }])
 ```
 
 Key exports:
