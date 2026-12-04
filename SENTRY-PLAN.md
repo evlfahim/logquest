@@ -29,7 +29,7 @@ Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(
 
 ## Steps
 - [x] 1. Scaffold Vite + TypeScript project and add Vitest; run `npm test` to confirm the harness passes
-- [ ] 2. Define core types (GameState, Tile, Log, Door, Player) and a seeded RNG in src/core
+- [x] 2. Define core types (GameState, Tile, Log, Door, Player) and a seeded RNG in src/core
 - [ ] 3. Implement seeded dungeon generation (rooms, corridors, stairs) with unit tests for determinism
 - [ ] 4. Implement FOV/fog-of-war and unit tests for visibility
 - [ ] 5. Implement turn-based movement and collision with tests
