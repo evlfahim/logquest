@@ -137,5 +137,13 @@ export function generateDungeon(seed: number, opts: DungeonOptions = {}): Dungeo
     })
   }
 
+  // Place hazard tiles on remaining floor tiles
+  const hazardCount = Math.min(3, floorTiles.length - doorCountActual - logCountActual)
+  for (let i = 0; i < hazardCount; i++) {
+    const pos = floorTiles[doorCountActual + logCountActual + i]
+    if (!pos) break
+    tiles[pos.y][pos.x].type = 'hazard'
+  }
+
   return { width, height, tiles, rooms, stairs, playerPos, logs, doors }
 }

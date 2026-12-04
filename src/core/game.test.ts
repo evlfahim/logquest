@@ -86,7 +86,8 @@ describe('movement', () => {
     const g = createGame(42)
     const state = { ...g, player: { ...g.player, pos: { ...g.stairs } } }
     const next = step(state, { type: 'descend' })
-    expect(next.message).toBe('Stairs reached.')
+    expect(next.depth).toBe(2)
+    expect(next.score).toBeGreaterThan(0)
   })
 
   it('does not mutate the input state', () => {

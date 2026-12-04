@@ -1,6 +1,6 @@
 export interface Vec2 { x: number; y: number }
 
-export type TileType = 'wall' | 'floor' | 'stairs' | 'door' | 'hiddenDoor'
+export type TileType = 'wall' | 'floor' | 'stairs' | 'door' | 'hiddenDoor' | 'hazard'
 
 export interface Tile {
   type: TileType
@@ -49,6 +49,10 @@ export interface GameState {
   score: number
   steps: number
   status: 'playing' | 'dead' | 'won'
+  /** number of logs read this run */
+  logsRead: number
+  /** total damage taken this run */
+  damageTaken: number
   /** last event message for UI display */
   message: string
 }
@@ -57,6 +61,7 @@ export type Action =
   | { type: 'move'; dx: number; dy: number }
   | { type: 'wait' }
   | { type: 'descend' }
+  | { type: 'restart' }
 
 export interface GameApi {
   createGame(seed: number | string): GameState
