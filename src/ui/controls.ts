@@ -5,9 +5,11 @@ export interface Controls {
   setMessage(text: string): void
   setHud(text: string): void
   setStatus(text: string): void
+  setRunCode(code: string): void
+  setImportStatus(text: string): void
 }
 
-export function buildControls(onAction: (a: Action) => void): Controls {
+export function buildControls(onAction: (a: Action) => void, onImport?: (code: string) => void): Controls {
   const root = document.createElement('div')
   root.className = 'controls'
 
@@ -38,17 +40,56 @@ export function buildControls(onAction: (a: Action) => void): Controls {
   actions.appendChild(btn('Descend', { type: 'descend' }))
   actions.appendChild(btn('Restart', { type: 'restart' }))
 
+  const share = document.createElement('div')
+  share.className = 'share'
+  const codeOut = document.createElement('input')
+  codeOut.className = 'run-code'
+  codeOut.readOnly = true
+  codeOut.placeholder = 'run code'
+  const copyBtn = document.createElement('button')
+  copyBtn.textContent = 'Copy code'
+  copyBtn.className = 'pad-btn'
+  const importRow = document.createElement('div')
+  importRow.className = 'import-row'
+  const importInput = document.createElement('input')
+  importInput.className = 'import-input'
+  importInput.placeholder = 'paste run code'
+  const importBtn = document.createElement('button')
+  importBtn.textContent = 'Load'
+  importBtn.className = 'pad-btn'
+  const importStatus = document.createElement('div')
+  importStatus.className = 'import-status'
+  copyBtn.addEventListener('click', () => {
+    codeOut.select()
+    navigator.clipboard?.writeText(codeOut.value).catch(() => {})
+  })
+  importBtn.addEventListener('click', () => {
+    if (onImport && importInput.value.trim()) onImport(importInput.value.trim())
+  })
+  importInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && onImport && importInput.value.trim()) onImport(importInput.value.trim())
+  })
+  share.appendChild(codeOut)
+  share.appendChild(copyBtn)
+  importRow.appendChild(importInput)
+  importRow.appendChild(importBtn)
+  share.appendChild(importRow)
+  share.appendChild(importStatus)
+
   root.appendChild(hud)
   root.appendChild(message)
   root.appendChild(status)
   root.appendChild(pad)
   root.appendChild(actions)
+  root.appendChild(share)
 
   return {
     root,
     setHud: (t) => { hud.textContent = t },
     setMessage: (t) => { message.textContent = t },
     setStatus: (t) => { status.textContent = t },
+    setRunCode: (c) => { codeOut.value = c },
+    setImportStatus: (t) => { importStatus.textContent = t },
   }
 }
 

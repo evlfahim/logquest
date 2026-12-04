@@ -1,5 +1,5 @@
 import './style.css'
-import { createGame, step, getState } from './core'
+import { createGame, step, getState, encodeRunCode, decodeRunCode } from './core'
 import type { GameState } from './core'
 import { drawGame } from './ui/render'
 import { buildControls, actionFromKey } from './ui/controls'
@@ -24,6 +24,14 @@ let state: GameState = createGame(seed)
 const controls = buildControls((action) => {
   state = step(state, action)
   render()
+}, (code) => {
+  try {
+    state = decodeRunCode(code)
+    controls.setImportStatus('Run loaded.')
+    render()
+  } catch {
+    controls.setImportStatus('Invalid run code.')
+  }
 })
 controlsHost.appendChild(controls.root)
 
@@ -37,6 +45,7 @@ function render(): void {
   controls.setHud(hudText(s))
   controls.setMessage(s.message)
   controls.setStatus(s.status === 'playing' ? '' : s.status === 'won' ? 'You win! Press R to restart.' : 'You died. Press R to restart.')
+  controls.setRunCode(encodeRunCode(s))
 }
 
 window.addEventListener('keydown', (e) => {
