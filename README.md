@@ -42,19 +42,21 @@ import { createGame, step, getState, encodeRunCode, decodeRunCode, replayRun } f
 let state = createGame('my-seed')          // seeded run
 state = step(state, { type: 'move', dx: 0, dy: -1 })
 state = step(state, { type: 'wait' })
-const json = encodeRunCode(state)          // shareable run code
-const restored = decodeRunCode(json)       // load it back
-const final = replayRun('my-seed', actions) // replay an action list
+const code = encodeRunCode(state)          // shareable run code (base64url)
+const restored = decodeRunCode(code)       // load it back into a GameState
+const final = replayRun('my-seed', [{ type: 'move', dx: 0, dy: -1 }, { type: 'wait' }]) // replay an action list
 ```
 
 Key exports:
 
-- `createGame(seed)` / `step(state, action)` / `getState(state)` — the game loop
-- `serializeRun` / `deserializeRun` — JSON export/import
-- `encodeRunCode` / `decodeRunCode` — URL-safe shareable run codes
-- `replayRun(seed, actions)` — deterministic replay
-- `findPath` / `findPathAStar` / `getPathToExit` — BFS/A* path-to-exit
-- `generateDungeon`, `applyFog`, `hashSeed`, `mulberry32` — generation, FOV, RNG
+- `createGame(seed)` / `step(state, action)` / `getState(state)` — the game loop (`seed` is a string or number)
+- `serializeRun(state)` / `deserializeRun(json)` — JSON export/import
+- `encodeRunCode(state)` / `decodeRunCode(code)` — URL-safe shareable run codes (base64url)
+- `replayRun(seed, actions)` — deterministic replay of an `Action[]` from a seed
+- `findPath(state, from, to)` / `findPathAStar(state, from, to)` / `getPathToExit(state)` — BFS/A* path-to-exit
+- `generateDungeon(seed, opts?)` — seeded dungeon generation
+- `computeFov(tiles, player, radius?)` / `applyFog(tiles, player, radius?)` — FOV and fog of war
+- `createRng(seed)` / `hashSeed(str)` / `int(rng, min, max)` / `pick(rng, arr)` — seeded RNG helpers
 
 ## Wrapping the core as a plugin
 
