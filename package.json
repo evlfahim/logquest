@@ -1,0 +1,18 @@
+{
+  "name": "logquest",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A browser roguelike where every log you find is a clue.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -28,7 +28,7 @@ TypeScript + Vite + Vitest, plain HTML/Canvas UI, no paid services
 Core logic lives in src/core as a pure, DOM-free module (createGame(seed), step(action), getState()); the Canvas UI in src/ui is a thin shell. It can be wrapped as an npm package, an embedded browser game, or a browser extension/VS Code-style plugin by importing the core and rendering its state.
 
 ## Steps
-- [ ] 1. Scaffold Vite + TypeScript project and add Vitest; run `npm test` to confirm the harness passes
+- [x] 1. Scaffold Vite + TypeScript project and add Vitest; run `npm test` to confirm the harness passes
 - [ ] 2. Define core types (GameState, Tile, Log, Door, Player) and a seeded RNG in src/core
 - [ ] 3. Implement seeded dungeon generation (rooms, corridors, stairs) with unit tests for determinism
 - [ ] 4. Implement FOV/fog-of-war and unit tests for visibility
